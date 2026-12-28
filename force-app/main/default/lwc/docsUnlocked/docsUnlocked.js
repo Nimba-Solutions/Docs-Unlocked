@@ -17,6 +17,7 @@ import DOCS_UNLOCKED from '@salesforce/resourceUrl/docsUnlocked';
 export default class DocsUnlocked extends NavigationMixin(LightningElement) {
     // Static resource mode
     @api contentResourceName = 'docsContent';
+    @api contentBaseUrl = '';
     
     // Git provider mode - if set, loads from Docs_Source__mdt with this name
     @api docSourceName = '';
@@ -53,7 +54,6 @@ export default class DocsUnlocked extends NavigationMixin(LightningElement) {
         if (this.docSourceName) {
             await this.loadFromGitProvider();
         } else {
-            // Use static resource mode
             await this.loadDocsApp();
         }
     }
@@ -271,11 +271,30 @@ export default class DocsUnlocked extends NavigationMixin(LightningElement) {
                 }
             }
             
+            // Lightning can reuse the window when navigating between documentation pages.
+            const externalRoot = !this.docSourceName && this.contentBaseUrl?.trim();
+            if (externalRoot) {
+                let url;
+                try {
+                    url = new URL(externalRoot);
+                } catch {
+                    throw new Error('Enter a complete HTTPS address for Content Base URL.');
+                }
+                if (url.protocol !== 'https:' || url.username || url.password || /[?#]/.test(externalRoot)) {
+                    throw new Error('Use an HTTPS address without credentials, a query string or a fragment for Content Base URL.');
+                }
+                contentResourceBaseUrl = url.href.replace(/\/+$/, '');
+            }
             window.DOCS_CONTENT_RESOURCE_BASE_URL = contentResourceBaseUrl;
-            console.log('[DocsUnlocked LWC] Resource URLs - docsUnlocked:', docsUnlockedUrl, ', content base:', contentResourceBaseUrl);
+            window.DOCS_EXTERNAL_CONTENT = Boolean(externalRoot);
+            window.DOCS_GET_FILE_CONTENT = undefined;
+            if (!this.docSourceName) {
+                window.DOCS_PRELOADED_CONTENT = undefined;
+                window.DOCS_VERSION_SELECTOR = undefined;
+                window.DOCS_GET_TREE_JSON = undefined;
+            }
 
-            // Only set up static resource tree method if NOT using Git provider
-            if (!this.docSourceName || !this.docsContent) {
+            if (!this.docSourceName && !externalRoot) {
                 window.DOCS_GET_TREE_JSON = async (resourceName) => {
                     try {
                         const result = await getTreeAsJson({ resourceName: resourceName });

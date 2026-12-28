@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { fetchContent } from '../utils/contentFetch';
 import { X, Search } from 'lucide-react';
 import { NavigationSection, DiscoveredFile, SearchResult } from '../types';
 
@@ -114,8 +115,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             if (!content) {
               const contentPath = file.path.startsWith('/') ? `${file.path}.md` : `/${file.path}.md`;
               const contentResourceBaseUrl = (window as any).DOCS_CONTENT_RESOURCE_BASE_URL || `/resource/${contentResourceName}`;
-              const url = `${contentResourceBaseUrl}/content${contentPath}?t=${Date.now()}`;
-              const response = await fetch(url, { cache: 'no-store' });
+              const response = await fetchContent(`${contentResourceBaseUrl}/content${contentPath}`);
               
               if (response.ok) {
                 content = await response.text();
@@ -123,7 +123,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             }
           }
           
-          if (content && content.length >= 100) {
+          if (content && ((window as any).DOCS_EXTERNAL_CONTENT || content.length >= 100)) {
             const lowerContent = content.toLowerCase();
             
             // Check if content matches

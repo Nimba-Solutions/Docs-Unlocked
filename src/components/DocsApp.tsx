@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Menu, X, Github } from 'lucide-react';
 import yaml from 'js-yaml';
+import { fetchContent } from '../utils/contentFetch';
 import { TOCItem, DiscoveredFile, NavigationSection } from '../types';
 import { extractTitle, normalizeDisplayPath, buildNavigationFromDiscovered } from '../utils/navigation';
 import { generateManifestFromTree } from '../utils/manifestGeneration';
@@ -16,6 +17,8 @@ export const DocsApp: React.FC = () => {
   const [navigation, setNavigation] = useState<NavigationSection[]>([]);
   const [content, setContent] = useState<string>('');
   const [loading, setLoading] = useState(true);
+  const [manifestError, setManifestError] = useState(false);
+  const external = (window as any).DOCS_EXTERNAL_CONTENT;
   const [currentPath, setCurrentPath] = useState('');
   const [contentLoading, setContentLoading] = useState(false);
   const [tableOfContents, setTableOfContents] = useState<TOCItem[]>([]);
@@ -122,22 +125,18 @@ export const DocsApp: React.FC = () => {
         
         try {
           // Try to fetch manifest.yaml - 404 is expected when intentionally omitted
-          const response = await fetch(`${manifestUrl}?t=${Date.now()}`, {
-            cache: 'no-store',
-            headers: {
-              'Cache-Control': 'no-cache'
-            }
-          });
+          const response = await fetchContent(manifestUrl);
           
           if (response.ok) {
             const yamlText = await response.text();
             manifest = yaml.load(yamlText) as any;
             console.log(`[DocsUnlocked] Loaded manifest from manifest.yaml file`);
           } else {
-            // 404 is expected - silently fall through to Apex generation
+            if (external) throw new Error(`Manifest request failed (HTTP ${response.status})`);
             throw new Error('MANIFEST_NOT_FOUND');
           }
         } catch (error: any) {
+          if (external) throw error;
           // Suppress 404 console errors - this is expected when manifest.yaml is intentionally omitted
           if (error?.message === 'MANIFEST_NOT_FOUND' || error?.message?.includes('404')) {
             console.log(`[DocsUnlocked] manifest.yaml not provided. Generating routes from Apex...`);
@@ -175,6 +174,10 @@ export const DocsApp: React.FC = () => {
           const navChildren: Array<{ title: string; path: string }> = [];
           
           files.forEach((file: any, index: number) => {
+            if (external && (typeof file.path !== 'string' || !file.path.startsWith('/') ||
+                typeof file.file !== 'string' || !file.file.endsWith('.md'))) {
+              throw new Error('Invalid page in content/manifest.yaml');
+            }
             console.log(`[DocsUnlocked]     ${file.path} -> StaticResource: ${file.file}`);
             filesMap.set(file.path, {
               title: file.title,
@@ -201,6 +204,7 @@ export const DocsApp: React.FC = () => {
         
         console.log(`[DocsUnlocked] === END MANIFEST SECTIONS ===`);
         
+        if (external && !filesMap.size) throw new Error('Empty content/manifest.yaml');
         setDiscoveredFiles(filesMap);
         setNavigation(nav);
         
@@ -229,6 +233,7 @@ export const DocsApp: React.FC = () => {
         }
       } catch (error) {
         console.error(`[DocsUnlocked] Failed to load manifest:`, error);
+        if (external) setManifestError(true);
       } finally {
         setLoading(false);
       }
@@ -343,14 +348,7 @@ export const DocsApp: React.FC = () => {
           const url = `${contentResourceBaseUrl}/content${contentPath}`;
           console.log(`[DocsUnlocked] Fetching via URL: ${url}`);
           
-          // Add cache-busting query parameter to force fresh fetch
-          const cacheBustUrl = `${url}?t=${Date.now()}`;
-          const response = await fetch(cacheBustUrl, {
-            cache: 'no-store',
-            headers: {
-              'Cache-Control': 'no-cache'
-            }
-          });
+          const response = await fetchContent(url);
           
           if (!response.ok) {
             const errorText = await response.text();
@@ -362,7 +360,7 @@ export const DocsApp: React.FC = () => {
           console.log(`[DocsUnlocked] Raw response length: ${text.length} chars`);
         }
         
-        if (text.length < 100) {
+        if (external ? !text.trim() : text.length < 100) {
           console.error(`[DocsUnlocked] Content too short (${text.length} chars). Full response:`, text);
           throw new Error(`Content too short (${text.length} chars)`);
         }
@@ -388,6 +386,10 @@ export const DocsApp: React.FC = () => {
         const errorMsg = error instanceof Error ? error.message : String(error);
         const contentResourceName = (window as any).DOCS_CONTENT_RESOURCE_NAME || 'docsContent';
         console.error(`[DocsUnlocked] Failed to load content for path "${currentPath}": ${errorMsg}`);
+        if (external) {
+          setContent('# Page unavailable\n\nCheck that the Markdown file listed in content/manifest.yaml is accessible on the external host.');
+          return;
+        }
         setContent(`# Content Not Found\n\nUnable to load content for path: \`${currentPath}\`\n\n**Expected location:**\n- ZIP StaticResource: \`/resource/${contentResourceName}/content${currentPath}.md\`\n- Or single StaticResource: \`/resource/${currentPath.replace(/^\//, '').replace(/\//g, '_')}\`\n\nPlease ensure the \`${contentResourceName}\` ZIP StaticResource is deployed with all content files.`);
       } finally {
         setContentLoading(false);
@@ -535,6 +537,10 @@ export const DocsApp: React.FC = () => {
     window.addEventListener('hashchange', handleHashChangeEvent);
     return () => window.removeEventListener('hashchange', handleHashChangeEvent);
   }, [handleHashChange]);
+
+  if (manifestError) {
+    return <div role="alert" className="p-6">Unable to load the documentation. Check that content/manifest.yaml lists at least one page and that your browser can read it from the configured Content Base URL.</div>;
+  }
 
   if (loading) {
     return (

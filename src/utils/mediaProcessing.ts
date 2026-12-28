@@ -6,6 +6,11 @@ export const processImages = (html: string): string => {
   // Use the base URL from LWC if available (handles Experience Cloud), otherwise fallback to /resource/
   const contentResourceBaseUrl = (window as any).DOCS_CONTENT_RESOURCE_BASE_URL || `/resource/${contentResourceName}`;
   
+  if ((window as any).DOCS_EXTERNAL_CONTENT) {
+    // Keep internal navigation routes intact while sending downloads to the host.
+    html = html.replace(/(<a\b[^>]*?\shref=["'])(?:\.\.?\/|\/)?media\//gi,
+      (_, prefix) => `${prefix}${contentResourceBaseUrl}/media/`);
+  }
   return html.replace(/<img([^>]*)\ssrc=["']([^"']+)["']([^>]*)>/gi, (match, before, src, after) => {
     // Skip if already absolute URL (http/https) or data URI
     if (src.startsWith('http://') || src.startsWith('https://') || src.startsWith('data:')) {

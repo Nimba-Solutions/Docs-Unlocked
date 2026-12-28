@@ -6,6 +6,7 @@
     "scripts": {
         "dev": "vite",
         "build": "tsc && vite build",
+        "build:external": "node scripts/create-content-staticresource.js --external",
         "build:sf-manifest": "tsc && vite build --mode salesforce && node scripts/inline-css.js && node scripts/copy-to-staticresource.js && node scripts/create-content-staticresource.js",
         "build:sf": "tsc && vite build --mode salesforce && node scripts/inline-css.js && node scripts/copy-to-staticresource.js && node scripts/create-content-staticresource.js --no-manifest",
         "preview": "vite preview"

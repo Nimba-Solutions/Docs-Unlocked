@@ -153,6 +153,21 @@ async function createMetadataFile() {
 
 async function main() {
   try {
+    if (process.argv.includes('--external')) {
+      const output = path.join(__dirname, '../dist-external');
+      const manifest = await generateManifest();
+      // Replace generated folders so removed files aren't published again.
+      for (const folder of ['content', 'media']) {
+        fs.rmSync(path.join(output, folder), { recursive: true, force: true });
+      }
+      fs.cpSync(contentDir, path.join(output, 'content'), { recursive: true });
+      if (fs.existsSync(mediaDir)) {
+        fs.cpSync(mediaDir, path.join(output, 'media'), { recursive: true });
+      }
+      fs.writeFileSync(path.join(output, 'content/manifest.yaml'), yaml.dump(manifest, { lineWidth: -1 }));
+      console.log('External documentation ready in', output);
+      return;
+    }
     // Check for --no-manifest flag
     const includeManifest = !process.argv.includes('--no-manifest');
     await createContentZip(includeManifest);

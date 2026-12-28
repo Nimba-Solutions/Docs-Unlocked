@@ -17,6 +17,7 @@ Docs Unlocked provides a beautiful, searchable documentation experience with min
 - ⚡ **Fast & Lightweight** - Optimized for Salesforce performance
 
 ### Advanced Features
+- [External hosting](EXTERNAL_CONTENT.md) lets you serve Markdown and media from an HTTPS server or CDN.
 - 🤖 **[File Based Routing](/public/content/01.getting-started/02.basic-usage.md#directory-structure)** - Automatically generate navigation from your file structure
 - 🔐 **[Conditional Visibility](/public/content/03.advanced-topics/01.conditional-visibility.md)** - Show or hide content based on Salesforce permissions
 - 🔀 **[Screen Flow Support](/public/content/03.advanced-topics/02.embedded-flows.md)** - Embed Screen Flows directly in your documentation
@@ -29,9 +30,9 @@ Docs Unlocked provides a beautiful, searchable documentation experience with min
 Docs Unlocked consists of two main components:
 
 1. **Lightning Web Component** - The Salesforce component that displays your documentation
-2. **Content Files** - Your markdown files organized in folders, stored in a ZIP StaticResource ([learn more](/public/content/01.getting-started/02.basic-usage.md#automatic-vs-manual-navigation)).
+2. **Content files** can come from a ZIP static resource, GitHub or an [external HTTPS host](EXTERNAL_CONTENT.md).
 
-## Quick Start
+## Quick start with a ZIP static resource
 
 ### 1. Organize Your Content
 
@@ -68,7 +69,7 @@ Package your `content/` folder (and optional `media/` folder) into a ZIP file. S
 
 1. Open Lightning App Builder
 2. Add the "Docs Unlocked" component to your page
-3. Set **Content Resource Name** to match your StaticResource name
+3. Set **Static Resource Name** to match your static resource name.
 4. Configure your header, footer, etc
 5. Save and activate
 
