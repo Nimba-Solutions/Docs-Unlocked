@@ -15,22 +15,13 @@ permissions:
 
 jobs:
   feature:
-    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]' && github.head_ref != 'feature/verify-recovery')
+    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]')
     name: Feature validation
-    uses: Nimba-Solutions/nimba-actions/.github/workflows/feature.yml@v0.1.0-beta.5
+    uses: Nimba-Solutions/nimba-actions/.github/workflows/feature.yml@v0.3.0
     secrets:
       NIMBA_RUNTIME_TOKEN: ${{ secrets.NIMBA_RUNTIME_TOKEN }}
       VALIDATION_AUTH_URL: ${{ secrets.DEV_HUB_AUTH_URL }}
     with:
       writer-prs: true
-      test-package: ${{ github.event_name == 'pull_request' || inputs.test-package }}
-  recovery-source:
-    if: github.event_name == 'pull_request' && github.actor == 'db-lyon' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feature/verify-recovery'
-    name: Recovery source check
-    uses: Nimba-Solutions/nimba-actions/.github/workflows/feature.yml@v0.3.0
-    with:
-      writer-prs: true
-      capture-failure: true
-    secrets:
-      NIMBA_RUNTIME_TOKEN: ${{ secrets.NIMBA_RUNTIME_TOKEN }}
-      DEV_HUB_AUTH_URL: ${{ secrets.DEV_HUB_AUTH_URL }}
+      capture-failure: ${{ github.head_ref == 'feature/verify-recovery' && github.actor == 'db-lyon' }}
+      test-package: ${{ github.head_ref != 'feature/verify-recovery' && (github.event_name == 'pull_request' || inputs.test-package) }}
