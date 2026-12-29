@@ -25,4 +25,4 @@ jobs:
     with:
       writer-prs: true
       capture-failure: ${{ github.event_name == 'pull_request' }}
-      test-package: ${{ (github.event_name == 'pull_request' && !github.event.pull_request.draft && !startsWith(github.head_ref, 'ci/')) || inputs.test-package }}
+      test-package: ${{ (github.event_name == 'pull_request' && !github.event.pull_request.draft && !startsWith(github.head_ref, 'ci/')) || (github.event_name == 'workflow_dispatch' && inputs.test-package) }}
