@@ -19,7 +19,7 @@ permissions:
 jobs:
   promote:
     name: Beta promotion
-    uses: Nimba-Solutions/nimba-actions/.github/workflows/promote.yml@v0.1.0-beta.7
+    uses: Nimba-Solutions/nimba-actions/.github/workflows/promote.yml@v0.1.0
     secrets:
       DEV_HUB_AUTH_URL: ${{ secrets.DEV_HUB_AUTH_URL }}
       NIMBA_RUNTIME_TOKEN: ${{ secrets.NIMBA_RUNTIME_TOKEN }}
@@ -36,7 +36,7 @@ jobs:
       contents: write
     steps:
       - name: Tag the tested commit and publish installation links
-        uses: Nimba-Solutions/nimba-actions/publish@v0.1.0-beta.7
+        uses: Nimba-Solutions/nimba-actions/publish@v0.1.0
         with:
           channel: release
           version-id: ${{ needs.promote.outputs.version-id }}
