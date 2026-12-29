@@ -1,0 +1,61 @@
+name: Diagnose Salesforce failures
+on:
+  workflow_run:
+    workflows: [Nimba · Validate source and test the feature package]
+    types: [completed]
+permissions:
+  actions: read
+  contents: read
+  pull-requests: read
+jobs:
+  recover:
+    if: >-
+      github.event.workflow_run.actor.login == 'db-lyon' &&
+      github.event.workflow_run.conclusion == 'failure' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.head_repository.id == github.event.repository.id &&
+      github.event.workflow_run.head_branch == 'feature/verify-recovery' &&
+      github.event.workflow_run.path == '.github/workflows/nimba-feature.yml'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Select Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Start Qwen on this runner
+        id: model
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 https://github.com/ggml-org/llama.cpp/releases/download/b13805/llama-b13805-bin-ubuntu-x64.tar.gz -o llama.tar.gz
+          echo '6c2631f792b1e86b9da1f8b9863b8013029a0a435f6091ce5f2c0c598261fad4  llama.tar.gz' | sha256sum -c -
+          mkdir llama
+          tar -xf llama.tar.gz -C llama --strip-components=1
+          curl -fsSL --retry 3 https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/main/Qwen3-4B-Instruct-2507-Q4_K_M.gguf -o model.gguf
+          echo '3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597  model.gguf' | sha256sum -c -
+          key=$(openssl rand -hex 32)
+          echo "::add-mask::$key"
+          echo "key=$key" >> "$GITHUB_OUTPUT"
+          echo "$key" > "$RUNNER_TEMP/llama.key"
+          chmod 600 "$RUNNER_TEMP/llama.key"
+          env -i PATH="$PATH" LD_LIBRARY_PATH="$PWD/llama" ./llama/llama-server -m model.gguf --alias qwen-local --api-key-file "$RUNNER_TEMP/llama.key" --no-cache-prompt --seed 42 --temp 0 --host 127.0.0.1 --port 18763 --no-webui -c 4096 -np 1 > llama.log 2>&1 &
+          pid=$!
+          for i in {1..60}; do
+            kill -0 "$pid" || { tail -20 llama.log; exit 1; }
+            if curl -fsS http://127.0.0.1:18763/health; then exit 0; fi
+            sleep 2
+          done
+          exit 1
+      - name: Diagnose the failure and propose a patch
+        uses: Nimba-Solutions/nimba-actions/recover@v0.3.0
+        with:
+          runtime-token: ${{ secrets.NIMBA_RUNTIME_TOKEN }}
+          version: ${{ vars.NIMBA_VERSION }}
+          sha256: ${{ vars.NIMBA_SHA256 }}
+          key: ${{ steps.model.outputs.key }}
+          provider: openai-compatible
+          model: qwen-local
+          endpoint: http://127.0.0.1:18763/v1
+          mode: repair
