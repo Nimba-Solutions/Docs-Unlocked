@@ -2,7 +2,9 @@
 
 ## Pull requests
 
-Opening or updating a same-repository pull request against `main` starts Nimba validation. The PR author and the user who triggers the run need write access. Nimba validates source in one scratch org, builds the feature package in the Dev Hub and installs it in a second scratch org. Both scratch jobs run Apex tests and delete their orgs. Forks and Dependabot runs do not receive the Salesforce credentials.
+Opening or updating a pull request against `main` starts source validation in a scratch org. The branch must belong to this repository. The author and the person triggering the run need write access. For ready PRs outside the `ci/` branch prefix, Nimba also builds the feature package and tests its installation in a second scratch org. Both jobs run Apex tests and delete their scratch orgs.
+
+If source validation fails on a PR that changes only existing Apex classes, Qwen runs on the GitHub runner. Nimba can commit up to three corrections to the PR branch. Each commit gets a fresh scratch org and a **Nimba / Salesforce repair validation** status. Review the diff and the status before approving. The repair workflow never merges a PR.
 
 ## Beta releases
 
