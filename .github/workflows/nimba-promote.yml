@@ -18,7 +18,8 @@ permissions:
 
 jobs:
   promote:
-    uses: Nimba-Solutions/nimba-actions/.github/workflows/promote.yml@v0.1.0-beta.2
+    name: Beta promotion
+    uses: Nimba-Solutions/nimba-actions/.github/workflows/promote.yml@v0.1.0-beta.4
     secrets:
       DEV_HUB_AUTH_URL: ${{ secrets.DEV_HUB_AUTH_URL }}
       NIMBA_RUNTIME_TOKEN: ${{ secrets.NIMBA_RUNTIME_TOKEN }}
