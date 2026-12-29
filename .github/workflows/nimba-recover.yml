@@ -40,7 +40,7 @@ jobs:
           echo "key=$key" >> "$GITHUB_OUTPUT"
           echo "$key" > "$RUNNER_TEMP/llama.key"
           chmod 600 "$RUNNER_TEMP/llama.key"
-          env -i PATH="$PATH" LD_LIBRARY_PATH="$PWD/llama" ./llama/llama-server -m model.gguf --alias qwen-local --api-key-file "$RUNNER_TEMP/llama.key" --no-cache-prompt --seed 42 --temp 0 --host 127.0.0.1 --port 18763 --no-webui -c 4096 -np 1 > llama.log 2>&1 &
+          env -i PATH="$PATH" LD_LIBRARY_PATH="$PWD/llama" ./llama/llama-server -m model.gguf --alias qwen-local --api-key-file "$RUNNER_TEMP/llama.key" --no-cache-prompt --seed 42 --temp 0 --host 127.0.0.1 --port 18763 --no-webui -c 8192 -np 1 > llama.log 2>&1 &
           pid=$!
           for i in {1..60}; do
             kill -0 "$pid" || { tail -20 llama.log; exit 1; }
@@ -59,3 +59,7 @@ jobs:
           model: qwen-local
           endpoint: http://127.0.0.1:18763/v1
           mode: repair
+      - name: Show inference timing
+        if: always()
+        working-directory: ${{ runner.temp }}
+        run: grep 'eval time =' llama.log || true
