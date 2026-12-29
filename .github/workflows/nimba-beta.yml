@@ -1,0 +1,14 @@
+name: Nimba · Create and test an unlocked beta
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  beta:
+    uses: Nimba-Solutions/nimba-actions/.github/workflows/beta.yml@aad9a913f1036f029f60a568ed21e878136a5a1f
+    secrets:
+      NIMBA_RUNTIME_TOKEN: ${{ secrets.NIMBA_RUNTIME_TOKEN }}
+      VALIDATION_AUTH_URL: ${{ secrets.DEV_HUB_AUTH_URL }}

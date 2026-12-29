@@ -1,0 +1,27 @@
+name: Nimba · Promote a tested unlocked beta
+on:
+  workflow_dispatch:
+    inputs:
+      beta-run-id:
+        description: Successful Nimba beta run ID
+        required: true
+        type: string
+      version-id:
+        description: Tested 04t package version ID
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  pull-requests: read
+  actions: read
+
+jobs:
+  promote:
+    uses: Nimba-Solutions/nimba-actions/.github/workflows/promote.yml@aad9a913f1036f029f60a568ed21e878136a5a1f
+    secrets:
+      NIMBA_RUNTIME_TOKEN: ${{ secrets.NIMBA_RUNTIME_TOKEN }}
+      VALIDATION_AUTH_URL: ${{ secrets.DEV_HUB_AUTH_URL }}
+    with:
+      beta-run-id: ${{ inputs.beta-run-id }}
+      version-id: ${{ inputs.version-id }}
