@@ -27,7 +27,7 @@ public class PermissionChecker {
     }
     
     /**
-     * Check if current user has a permission set assigned
+     * Check whether the current user has a direct assignment for this permission set API name.
      */
     @AuraEnabled(cacheable=true)
     public static Boolean hasPermissionSet(String permissionSetName) {
@@ -39,7 +39,7 @@ public class PermissionChecker {
                 AND PermissionSet.Name = :permissionSetName
                 LIMIT 1
             ];
-            return !assignments.isEmpty();
+            return !assignmnts.isEmpty();
         } catch (Exception e) {
             System.debug('Error checking permission set: ' + e.getMessage());
             return false;
