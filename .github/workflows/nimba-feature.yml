@@ -1,11 +1,13 @@
-name: Nimba · Validate source
+name: Nimba · Validate source and test the feature package
 on:
+  pull_request:
+    branches: [main]
   workflow_dispatch:
     inputs:
       test-package:
         description: Also build and test an unlocked feature package
         type: boolean
-        default: false
+        default: true
 
 permissions:
   contents: read
@@ -13,10 +15,12 @@ permissions:
 
 jobs:
   feature:
+    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]')
     name: Feature validation
-    uses: Nimba-Solutions/nimba-actions/.github/workflows/feature.yml@v0.1.0-beta.4
+    uses: Nimba-Solutions/nimba-actions/.github/workflows/feature.yml@v0.1.0-beta.5
     secrets:
       NIMBA_RUNTIME_TOKEN: ${{ secrets.NIMBA_RUNTIME_TOKEN }}
       VALIDATION_AUTH_URL: ${{ secrets.DEV_HUB_AUTH_URL }}
     with:
-      test-package: ${{ inputs.test-package }}
+      writer-prs: true
+      test-package: ${{ github.event_name == 'pull_request' || inputs.test-package }}
