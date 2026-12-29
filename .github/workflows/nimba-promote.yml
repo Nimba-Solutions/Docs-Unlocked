@@ -18,8 +18,9 @@ permissions:
 
 jobs:
   promote:
-    uses: Nimba-Solutions/nimba-actions/.github/workflows/promote.yml@bba408534d847e392181a007b16df746f393bcea
+    uses: Nimba-Solutions/nimba-actions/.github/workflows/promote.yml@v0.1.0-beta.2
     secrets:
+      DEV_HUB_AUTH_URL: ${{ secrets.DEV_HUB_AUTH_URL }}
       NIMBA_RUNTIME_TOKEN: ${{ secrets.NIMBA_RUNTIME_TOKEN }}
       VALIDATION_AUTH_URL: ${{ secrets.DEV_HUB_AUTH_URL }}
     with:

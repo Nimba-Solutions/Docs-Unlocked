@@ -8,7 +8,7 @@ permissions:
 
 jobs:
   beta:
-    uses: Nimba-Solutions/nimba-actions/.github/workflows/beta.yml@ce1cf381753e143a531db0895f8fdd810d4f41a7
+    uses: Nimba-Solutions/nimba-actions/.github/workflows/beta.yml@v0.1.0-beta.2
     secrets:
       BETA_AUTH_URL: ${{ secrets.DEV_HUB_AUTH_URL }}
       NIMBA_RUNTIME_TOKEN: ${{ secrets.NIMBA_RUNTIME_TOKEN }}

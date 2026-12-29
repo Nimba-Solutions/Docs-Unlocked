@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   feature:
-    uses: Nimba-Solutions/nimba-actions/.github/workflows/feature.yml@bba408534d847e392181a007b16df746f393bcea
+    uses: Nimba-Solutions/nimba-actions/.github/workflows/feature.yml@v0.1.0-beta.2
     secrets:
       NIMBA_RUNTIME_TOKEN: ${{ secrets.NIMBA_RUNTIME_TOKEN }}
       VALIDATION_AUTH_URL: ${{ secrets.DEV_HUB_AUTH_URL }}
