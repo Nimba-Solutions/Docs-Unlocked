@@ -27,7 +27,7 @@ public class PermissionChecker {
     }
     
     /**
-     * Check if current user has a permission set assigned
+     * Check whether the current user has a direct assignment for this permission set API name.
      */
     @AuraEnabled(cacheable=true)
     public static Boolean hasPermissionSet(String permissionSetName) {
