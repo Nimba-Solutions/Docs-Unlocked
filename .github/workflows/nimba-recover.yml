@@ -13,7 +13,7 @@ jobs:
       github.event.workflow_run.conclusion == 'failure' &&
       github.event.workflow_run.actor.login == 'db-lyon' &&
       github.event.workflow_run.head_branch == 'feature/verify-local-recovery'
-    uses: Nimba-Solutions/nimba-actions/.github/workflows/recover.yml@v0.4.0
+    uses: Nimba-Solutions/nimba-actions/.github/workflows/recover.yml@v0.4.1
     with:
       mode: repair
     secrets:
