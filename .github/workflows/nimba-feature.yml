@@ -17,10 +17,11 @@ jobs:
   feature:
     if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]')
     name: Feature validation
-    uses: Nimba-Solutions/nimba-actions/.github/workflows/feature.yml@v0.1.0-beta.5
+    uses: Nimba-Solutions/nimba-actions/.github/workflows/feature.yml@v0.4.0
     secrets:
       NIMBA_RUNTIME_TOKEN: ${{ secrets.NIMBA_RUNTIME_TOKEN }}
       VALIDATION_AUTH_URL: ${{ secrets.DEV_HUB_AUTH_URL }}
     with:
       writer-prs: true
-      test-package: ${{ github.event_name == 'pull_request' || inputs.test-package }}
+      capture-failure: ${{ github.head_ref == 'feature/verify-local-recovery' && github.actor == 'db-lyon' }}
+      test-package: ${{ github.head_ref != 'feature/verify-local-recovery' && (github.event_name == 'pull_request' || inputs.test-package) }}

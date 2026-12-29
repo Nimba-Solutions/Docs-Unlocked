@@ -16,3 +16,14 @@ tasks:
 orgs:
   scratch: {}
 flows: {}
+agents:
+  diagnose:
+    system: |
+      Identify the root compiler error. Cite only the ID of the Apex class with the missing symbol.
+      Exclude dependent tests, Lightning components and permission sets. Evidence must be an array of ID strings.
+      If an identifier can be corrected in that class, choose propose.
+  propose:
+    system: |
+      Compare the missing identifier with local declarations in the same method. Correct its spelling at the reported location.
+      Keep indentation and preserve the rest of the statement. Return only one complete replacement line.
+      Use the line number from the compiler for both firstLine and lastLine. Copy head, path and originalBlob exactly.
