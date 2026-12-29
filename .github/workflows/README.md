@@ -1,49 +1,17 @@
-# Using these workflows
+# Docs-Unlocked releases
 
-## Initial Setup
-- [x] Navigate to Your Repository > Settings > Secrets and Actions > Actions
-- [x] Create a new Repository Secret: `DEV_HUB_AUTH_URL`, and populate it with your Dev Hub's `sfdxAuthUrl` 
-- [x] [Optional] Create a new Repository Secret: `BETA_ORG_AUTH_URL`, and populate it with your UAT Sandbox's `sfdxAuthUrl` 
-- [x] [Optional] Create a new Repository Secret: `PROD_ORG_AUTH_URL`, and populate it with your Production Org's `sfdxAuthUrl` 
+## Pull requests
 
-([How do I obtain an `sfdxAuthUrl`?](https://github.com/Nimba-Solutions/.github/wiki/Obtain-an-SFDX-Auth-URL))
+Opening or updating a same-repository pull request against `main` starts Nimba validation. The PR author and the user who triggers the run need write access. Nimba validates source in one scratch org, builds the feature package in the Dev Hub and installs it in a second scratch org. Both scratch jobs run Apex tests and delete their orgs. Forks and Dependabot runs do not receive the Salesforce credentials.
 
-## Releases
+## Beta releases
 
-### [Recommended] Release this project using the Built-in CICD Actions
+Each push to `main` starts a beta build, including workflow-only changes. After the scratch installation, Apex tests and cleanup succeed, the workflow records the verified version and publishes a GitHub prerelease under `beta/<version>`. The run summary includes the installation link, beta run ID and package version ID.
 
-#### [Automatic] Generate Feature Test Packages & Beta Packages
-1. [Contribute to this Project normally.](/README.md#development)
-2. Confirm that the built-in GitHub Actions are running when Tasks are submitted for testing:
-   -  `Test Feature (Unlocked)` should run when a `feature/**` Pull Request is opened, or subsequent commits are made.
-   -  `Beta - Create (Unlocked)` should run when any Pull Request is made against the `main` branch.
+## Reinstallation and promotion
 
-#### [Manual] Promote the Latest Beta Package
-1. Navigate to Your Repository > Actions > `Beta - Promote (Unlocked)`.
-2. Click `Run Workflow`.
-3. Confirm.
+Use **Nimba · Reinstall a tested beta in a scratch org** to repeat the package test. Enter the beta run ID and the `04t` version ID from the same successful run.
 
-#### [Manual] Install the Latest Promoted Package
-1. Navigate to Your Repository > Actions > `Package - Install (Unlocked)`.
-2. Click `Run Workflow`.
-3. Select `Sandbox` or `Production`.
-4. Confirm.
+To promote that version, run **Nimba · Promote a tested unlocked beta** on `main` with those IDs. The workflow checks the original commit, repeats the installation and tests, and waits for approval in `nimba-promotion`. A newer commit on `main` requires a new beta.
 
-Note: Depending on the configuration of your GitHub Organization, you may need to specify some or all of the additional `GITHUB_TOKEN` permissions for these workflows to run successfully:
-
-```yml
-permissions:
-  actions: write
-  attestations: write
-  checks: write
-  contents: write
-  deployments: write
-  discussions: write
-  issues: write
-  packages: write
-  pages: write
-  pull-requests: write
-  repository-projects: write
-  security-events: write
-  statuses: write
-```
+After approval, Nimba promotes the package and publishes the GitHub release under `release/<version>`. Installation into a customer org remains a separate manual operation.
