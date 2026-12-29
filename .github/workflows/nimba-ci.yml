@@ -81,5 +81,5 @@ jobs:
             printf '%s\n' "$plan"
             echo "::endgroup::"
             printf '✓ %s plan loaded\n' "$flow"
-            printf '\n<details><summary>%s</summary>\n\n```text\n%s\n```\n\n</details>\n' "$flow" "$plan" >> "$GITHUB_STEP_SUMMARY"
+            printf '\n<details><summary>%s</summary>\n\n~~~text\n%s\n~~~\n\n</details>\n' "$flow" "$plan" >> "$GITHUB_STEP_SUMMARY"
           done
