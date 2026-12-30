@@ -22,7 +22,7 @@ jobs:
   feature:
     if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.sender.type == 'User')
     name: Feature validation
-    uses: Nimba-Solutions/nimba-actions/.github/workflows/feature.yml@v0.8.0
+    uses: Nimba-Solutions/nimba-actions/.github/workflows/feature.yml@v0.8.1
     secrets:
       NIMBA_RUNTIME_TOKEN: ${{ secrets.NIMBA_RUNTIME_TOKEN }}
       VALIDATION_AUTH_URL: ${{ secrets.DEV_HUB_AUTH_URL }}
@@ -30,3 +30,16 @@ jobs:
       writer-prs: true
       capture-failure: ${{ github.event_name == 'pull_request' || inputs.repair-head != '' }}
       test-package: ${{ (github.event_name == 'pull_request' && !github.event.pull_request.draft && !startsWith(github.head_ref, 'ci/')) || (github.event_name == 'workflow_dispatch' && inputs.test-package) }}
+
+  result:
+    needs: feature
+    if: >-
+      always() && !cancelled() && needs.feature.result != 'skipped' &&
+      (github.event_name == 'pull_request' || inputs.repair-head != '')
+    permissions:
+      actions: write
+      statuses: write
+      contents: read
+    uses: Nimba-Solutions/nimba-actions/.github/workflows/feature-result.yml@v0.8.1
+    with:
+      result: ${{ needs.feature.result }}
