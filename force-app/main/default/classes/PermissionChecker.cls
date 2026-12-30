@@ -51,6 +51,9 @@ public class PermissionChecker {
      */
     @AuraEnabled(cacheable=true)
     public static Boolean hasProfile(String profileName) {
+        if (String.isBlank(profileName)) {
+            return false;
+        }
         try {
             Profile userProfile = [
                 SELECT Name 
