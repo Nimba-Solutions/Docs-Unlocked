@@ -5,10 +5,6 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
     inputs:
-      repair-head:
-        description: Expected PR commit for automatic recovery
-        type: string
-        default: ''
       test-package:
         description: Also build and test an unlocked feature package
         type: boolean
@@ -20,26 +16,18 @@ permissions:
 
 jobs:
   feature:
-    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.sender.type == 'User')
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.pull_request.head.repo.full_name == github.repository &&
+       (github.event.sender.type == 'User' ||
+        (github.event.action == 'synchronize' && github.event.sender.type == 'Bot' &&
+         github.event.sender.login == vars.NIMBA_REPAIR_BOT)))
     name: Feature validation
-    uses: Nimba-Solutions/nimba-actions/.github/workflows/feature.yml@v0.8.1
+    uses: Nimba-Solutions/nimba-actions/.github/workflows/feature.yml@v0.9.0
     secrets:
       NIMBA_RUNTIME_TOKEN: ${{ secrets.NIMBA_RUNTIME_TOKEN }}
       VALIDATION_AUTH_URL: ${{ secrets.DEV_HUB_AUTH_URL }}
     with:
       writer-prs: true
-      capture-failure: ${{ github.event_name == 'pull_request' || inputs.repair-head != '' }}
+      capture-failure: ${{ github.event_name == 'pull_request' }}
       test-package: ${{ (github.event_name == 'pull_request' && !github.event.pull_request.draft && !startsWith(github.head_ref, 'ci/')) || (github.event_name == 'workflow_dispatch' && inputs.test-package) }}
-
-  result:
-    needs: feature
-    if: >-
-      always() && !cancelled() && needs.feature.result != 'skipped' &&
-      (github.event_name == 'pull_request' || inputs.repair-head != '')
-    permissions:
-      actions: write
-      statuses: write
-      contents: read
-    uses: Nimba-Solutions/nimba-actions/.github/workflows/feature-result.yml@v0.8.1
-    with:
-      result: ${{ needs.feature.result }}
