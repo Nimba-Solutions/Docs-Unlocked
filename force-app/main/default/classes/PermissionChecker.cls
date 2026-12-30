@@ -61,7 +61,7 @@ public class PermissionChecker {
                 WHERE Id = :UserInfo.getProfileId()
                 LIMIT 1
             ];
-            return userProfle.Name == profileName;
+            return userProfile.Name == profileName;
         } catch (Exception e) {
             System.debug('Error checking profile: ' + e.getMessage());
             return false;
