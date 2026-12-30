@@ -23,7 +23,7 @@ jobs:
       (github.event.workflow_run.conclusion == 'failure' &&
       github.event.workflow_run.actor.type == 'User' &&
       github.event.workflow_run.head_repository.id == github.event.repository.id)
-    uses: Nimba-Solutions/nimba-actions/.github/workflows/heal.yml@v0.7.0
+    uses: Nimba-Solutions/nimba-actions/.github/workflows/heal.yml@v0.7.1
     secrets:
       NIMBA_RUNTIME_TOKEN: ${{ secrets.NIMBA_RUNTIME_TOKEN }}
       DEV_HUB_AUTH_URL: ${{ secrets.DEV_HUB_AUTH_URL }}
