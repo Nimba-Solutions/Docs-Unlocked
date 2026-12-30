@@ -31,6 +31,9 @@ public class PermissionChecker {
      */
     @AuraEnabled(cacheable=true)
     public static Boolean hasPermissionSet(String permissionSetName) {
+        if (String.isBlank(permissionSetName)) {
+            return false;
+        }
         try {
             List<PermissionSetAssignment> assignments = [
                 SELECT Id 
@@ -39,7 +42,7 @@ public class PermissionChecker {
                 AND PermissionSet.Name = :permissionSetName
                 LIMIT 1
             ];
-            return !assignments.isEmpty();
+            return !assignmnts.isEmpty();
         } catch (Exception e) {
             System.debug('Error checking permission set: ' + e.getMessage());
             return false;
