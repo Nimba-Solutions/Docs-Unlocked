@@ -24,8 +24,8 @@ jobs:
     permissions:
       contents: write
     steps:
-      - name: Tag the tested commit and publish installation links
-        uses: Nimba-Solutions/nimba-actions/publish@v0.1.0-beta.5
+      - name: Publish release notes and installation links
+        uses: Nimba-Solutions/nimba-actions/publish@v0.9.0
         with:
           channel: beta
           version-id: ${{ needs.beta.outputs.version-id }}
