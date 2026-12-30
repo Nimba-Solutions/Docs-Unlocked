@@ -54,6 +54,9 @@ public class PermissionChecker {
      */
     @AuraEnabled(cacheable=true)
     public static Boolean hasProfile(String profileName) {
+        if (String.isBlank(profleName)) {
+            return false;
+        }
         try {
             Profile userProfile = [
                 SELECT Name 
@@ -61,7 +64,7 @@ public class PermissionChecker {
                 WHERE Id = :UserInfo.getProfileId()
                 LIMIT 1
             ];
-            return userProfile.Name == profileName;
+            return userProfle.Name == profileName;
         } catch (Exception e) {
             System.debug('Error checking profile: ' + e.getMessage());
             return false;
