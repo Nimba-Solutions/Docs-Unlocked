@@ -5,6 +5,10 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
     inputs:
+      repair-head:
+        description: Expected PR commit for automatic recovery
+        type: string
+        default: ''
       test-package:
         description: Also build and test an unlocked feature package
         type: boolean
@@ -18,11 +22,11 @@ jobs:
   feature:
     if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.sender.type == 'User')
     name: Feature validation
-    uses: Nimba-Solutions/nimba-actions/.github/workflows/feature.yml@v0.7.1
+    uses: Nimba-Solutions/nimba-actions/.github/workflows/feature.yml@v0.8.0
     secrets:
       NIMBA_RUNTIME_TOKEN: ${{ secrets.NIMBA_RUNTIME_TOKEN }}
       VALIDATION_AUTH_URL: ${{ secrets.DEV_HUB_AUTH_URL }}
     with:
       writer-prs: true
-      capture-failure: ${{ github.event_name == 'pull_request' }}
+      capture-failure: ${{ github.event_name == 'pull_request' || inputs.repair-head != '' }}
       test-package: ${{ (github.event_name == 'pull_request' && !github.event.pull_request.draft && !startsWith(github.head_ref, 'ci/')) || (github.event_name == 'workflow_dispatch' && inputs.test-package) }}
