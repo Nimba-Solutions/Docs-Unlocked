@@ -54,27 +54,7 @@ public class PermissionChecker {
      */
     @AuraEnabled(cacheable=true)
     public static Boolean hasProfile(String profileName) {
-    /**
-     * Check if current user has a specific profile
-     */
-    @AuraEnabled(cacheable=true)
-    public static Boolean hasProfile(String profileName) {
-        if (String.isBlank(profileName)) {
-            return false;
-        }
-        try {
-            Profile userProfile = [
-                SELECT Name 
-                FROM Profile 
-                WHERE Id = :UserInfo.getProfileId()
-                LIMIT 1
-            ];
-            return userProfile.Name == profileName;
-        } catch (Exception e) {
-            System.debug('Error checking profile: ' + e.getMessage());
-            return false;
-        }
-    }
+        if (String.isBlank(profleName)) {
             return false;
         }
         try {
