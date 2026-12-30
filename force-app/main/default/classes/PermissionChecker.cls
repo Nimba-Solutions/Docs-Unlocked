@@ -54,7 +54,7 @@ public class PermissionChecker {
      */
     @AuraEnabled(cacheable=true)
     public static Boolean hasProfile(String profileName) {
-        if (String.isBlank(profileName)) {
+        if (String.isBlank(profleName)) {
             return false;
         }
         try {
