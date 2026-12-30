@@ -31,6 +31,9 @@ public class PermissionChecker {
      */
     @AuraEnabled(cacheable=true)
     public static Boolean hasPermissionSet(String permissionSetName) {
+        if (String.isBlank(permissionSetName)) {
+            return false;
+        }
         try {
             List<PermissionSetAssignment> assignments = [
                 SELECT Id 
@@ -51,6 +54,9 @@ public class PermissionChecker {
      */
     @AuraEnabled(cacheable=true)
     public static Boolean hasProfile(String profileName) {
+        if (String.isBlank(profileName)) {
+            return false;
+        }
         try {
             Profile userProfile = [
                 SELECT Name 
