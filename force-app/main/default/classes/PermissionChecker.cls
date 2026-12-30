@@ -42,7 +42,7 @@ public class PermissionChecker {
                 AND PermissionSet.Name = :permissionSetName
                 LIMIT 1
             ];
-            return !assignmnts.isEmpty();
+            return !assignments.isEmpty();
         } catch (Exception e) {
             System.debug('Error checking permission set: ' + e.getMessage());
             return false;
