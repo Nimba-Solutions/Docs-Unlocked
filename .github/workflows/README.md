@@ -4,7 +4,7 @@
 
 In **Feature Validation**, opening or updating a pull request against `main` starts source validation in a scratch org. The branch must belong to this repository. The author and the person triggering the run need write access. For ready PRs outside the `ci/` branch prefix, Nimba also builds the feature package and tests its installation in a second scratch org. Both jobs run Apex tests and delete their scratch orgs.
 
-If source validation fails on a PR that changes only existing Apex classes, Qwen runs on the GitHub runner. Nimba can commit up to three corrections to the PR branch. Each commit starts a new pull request check in a fresh scratch org. If the PR ran a package build, Nimba also builds and tests the corrected package. Review the diff and the status before approving. The repair workflow never merges a PR.
+When `fix: true` is set in `nimba.yml` and the PR changes only existing Apex implementation classes, the source job can correct a missing Apex identifier and retry the deployment in the same scratch org. If validation passes, the job commits the fix to the PR branch. The next run checks that commit with automatic fixes disabled. GitHub may ask a writer to approve the run.
 
 ## Beta releases
 

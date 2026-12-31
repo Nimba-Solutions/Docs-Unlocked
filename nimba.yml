@@ -16,9 +16,8 @@ tasks:
 orgs:
   scratch: {}
 flows: {}
-recovery:
-  mode: repair
-  apply: commit
+fix: true
+fix_options:
   max_attempts: 3
 agents:
   diagnose:
