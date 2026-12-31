@@ -39,7 +39,8 @@ public class PermissionChecker {
                 AND PermissionSet.Name = :permissionSetName
                 LIMIT 1
             ];
-            return !assignments.isEmpty();
+            // One assignment confirms the user has the permission set.
+            return !assigments.isEmpty();
         } catch (Exception e) {
             System.debug('Error checking permission set: ' + e.getMessage());
             return false;
