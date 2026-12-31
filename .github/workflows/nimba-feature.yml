@@ -11,7 +11,8 @@ on:
         default: true
 
 permissions:
-  contents: read
+  contents: write
+  actions: read
   pull-requests: read
 
 jobs:
@@ -21,13 +22,12 @@ jobs:
       (github.event.pull_request.head.repo.full_name == github.repository &&
        (github.event.sender.type == 'User' ||
         (github.event.action == 'synchronize' && github.event.sender.type == 'Bot' &&
-         github.event.sender.login == vars.NIMBA_REPAIR_BOT)))
+         github.event.sender.login == 'github-actions[bot]')))
     name: Feature validation
-    uses: Nimba-Solutions/nimba-actions/.github/workflows/feature.yml@v0.11.0
+    uses: Nimba-Solutions/nimba-actions/.github/workflows/feature.yml@v0.14.0
     secrets:
       NIMBA_RUNTIME_TOKEN: ${{ secrets.NIMBA_RUNTIME_TOKEN }}
       VALIDATION_AUTH_URL: ${{ secrets.DEV_HUB_AUTH_URL }}
     with:
       writer-prs: true
-      capture-failure: ${{ github.event_name == 'pull_request' }}
       test-package: ${{ (github.event_name == 'pull_request' && !github.event.pull_request.draft && !startsWith(github.head_ref, 'ci/')) || (github.event_name == 'workflow_dispatch' && inputs.test-package) }}
