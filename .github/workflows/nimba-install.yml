@@ -1,4 +1,4 @@
-name: Nimba · Reinstall a tested beta in a scratch org
+name: Nimba · Beta revalidation
 on:
   workflow_dispatch:
     inputs:
@@ -18,8 +18,8 @@ permissions:
 
 jobs:
   install:
-    name: Beta installation
-    uses: Nimba-Solutions/nimba-actions/.github/workflows/install.yml@v0.11.0
+    name: Beta revalidation
+    uses: Nimba-Solutions/nimba-actions/.github/workflows/install.yml@v0.17.0
     secrets:
       NIMBA_RUNTIME_TOKEN: ${{ secrets.NIMBA_RUNTIME_TOKEN }}
       VALIDATION_AUTH_URL: ${{ secrets.DEV_HUB_AUTH_URL }}

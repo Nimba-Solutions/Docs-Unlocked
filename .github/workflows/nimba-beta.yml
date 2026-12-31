@@ -1,4 +1,4 @@
-name: Nimba · Create and test an unlocked beta
+name: Nimba · Beta validation
 on:
   push:
     branches: [main]
@@ -10,8 +10,8 @@ permissions:
 
 jobs:
   beta:
-    name: Release beta
-    uses: Nimba-Solutions/nimba-actions/.github/workflows/beta.yml@v0.11.0
+    name: Beta validation
+    uses: Nimba-Solutions/nimba-actions/.github/workflows/beta.yml@v0.17.0
     secrets:
       BETA_AUTH_URL: ${{ secrets.DEV_HUB_AUTH_URL }}
       NIMBA_RUNTIME_TOKEN: ${{ secrets.NIMBA_RUNTIME_TOKEN }}
@@ -25,7 +25,7 @@ jobs:
       contents: write
     steps:
       - name: Publish release notes and installation links
-        uses: Nimba-Solutions/nimba-actions/publish@v0.11.0
+        uses: Nimba-Solutions/nimba-actions/publish@v0.17.0
         with:
           channel: beta
           version-id: ${{ needs.beta.outputs.version-id }}
