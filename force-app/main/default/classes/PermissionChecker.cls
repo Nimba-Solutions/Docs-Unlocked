@@ -40,7 +40,7 @@ public class PermissionChecker {
                 LIMIT 1
             ];
             // One assignment confirms the user has the permission set.
-            return !assigments.isEmpty();
+            return !assignments.isEmpty();
         } catch (Exception e) {
             System.debug('Error checking permission set: ' + e.getMessage());
             return false;
