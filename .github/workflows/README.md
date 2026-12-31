@@ -6,7 +6,7 @@ In **Feature Validation**, opening or updating a pull request against `main` sta
 
 When `fix: true` is set in `nimba.yml` and the PR changes only existing Apex implementation classes, the source job can correct a missing Apex identifier and retry the deployment in the same scratch org. If validation passes, the job commits the fix to the PR branch. The next run checks that commit with automatic fixes disabled. GitHub may ask a writer to approve the run.
 
-Nimba updates one PR comment. **Nimba / Validated revision** reports the result after source validation and all enabled package jobs finish. Review the linked fix and check the latest commit before merging.
+Nimba updates one PR comment. **Nimba / Validated revision** reports the result after source validation and all enabled package jobs finish.
 
 ## Beta releases
 
