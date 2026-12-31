@@ -13,7 +13,12 @@ on:
 permissions:
   contents: write
   actions: read
-  pull-requests: read
+  pull-requests: write
+  statuses: write
+
+concurrency:
+  group: nimba-feature-${{ github.event.number || github.run_id }}
+  cancel-in-progress: false
 
 jobs:
   feature:
@@ -24,7 +29,7 @@ jobs:
         (github.event.action == 'synchronize' && github.event.sender.type == 'Bot' &&
          github.event.sender.login == 'github-actions[bot]')))
     name: Feature validation
-    uses: Nimba-Solutions/nimba-actions/.github/workflows/feature.yml@v0.14.1
+    uses: Nimba-Solutions/nimba-actions/.github/workflows/feature.yml@v0.15.0
     secrets:
       NIMBA_RUNTIME_TOKEN: ${{ secrets.NIMBA_RUNTIME_TOKEN }}
       VALIDATION_AUTH_URL: ${{ secrets.DEV_HUB_AUTH_URL }}
