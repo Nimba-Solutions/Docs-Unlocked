@@ -1,40 +1,82 @@
-# This workflow delivers the latest Production Release to an org.
-# It does *not* promote a Beta Release.
-# To promote a Beta Release to enable it for installation you need to run the `Production Release` workflow.
-
-name: Package - Install (Unlocked)
+name: Nimba · Install the latest promoted package
+run-name: Install ${{ inputs.version-id }} in ${{ inputs.environment }}
 on:
   workflow_dispatch:
     inputs:
       environment:
-        description: "Choose the environment"
-        required: true
-        default: "production"
+        description: Target org
         type: choice
-        options:
-          - production
-          - sandbox
-
-jobs:
-  install-package:
-    uses: nimba-actions/standard-workflows/.github/workflows/install-production.yml@main
-    secrets:
-      cci-token: ${{ secrets.CUMULUSCI_TOKEN }}
-      prod-org-auth-url: ${{ inputs.environment == 'production' && secrets.PROD_ORG_AUTH_URL || secrets.BETA_ORG_AUTH_URL }}
-    with:
-      cumulusci-version: "3.93.0"
+        required: true
+        default: sandbox
+        options: [sandbox, production]
+      version-id:
+        description: 04t package version ID from the latest stable GitHub release
+        type: string
+        required: true
 
 permissions:
-  actions: write
-  attestations: write
-  checks: write
-  contents: write
-  deployments: write
-  discussions: write
-  issues: write
-  packages: write
-  pages: write
-  pull-requests: write
-  repository-projects: write
-  security-events: write
-  statuses: write
+  contents: read
+  actions: read
+
+concurrency:
+  group: nimba-install-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  install:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      github.actor_id == vars.NIMBA_APPROVER_ID &&
+      github.actor == github.triggering_actor &&
+      (inputs.environment == 'sandbox' || inputs.environment == 'production')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    environment: ${{ inputs.environment }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          path: installer
+          sparse-checkout: tasks/install_release.mjs
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Confirm the latest stable release and its source commit
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version-id }}
+        run: node installer/tasks/install_release.mjs verify
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ steps.release.outputs.sha }}
+          path: release
+          persist-credentials: false
+      - uses: Nimba-Solutions/nimba-actions/setup@v0.20.1
+        with:
+          runtime-token: ${{ secrets.NIMBA_RUNTIME_TOKEN }}
+          version: ${{ vars.NIMBA_VERSION }}
+          sha256: ${{ vars.NIMBA_SHA256 }}
+          sf-version: '2.162.7'
+      - name: Sign in to the Dev Hub for version checks
+        uses: Nimba-Solutions/nimba-actions/auth@v0.20.1
+        with:
+          auth-url: ${{ secrets.DEV_HUB_AUTH_URL }}
+      - name: Sign in to the approved target
+        uses: Nimba-Solutions/nimba-actions/auth@v0.20.1
+        with:
+          auth-url: ${{ secrets.NIMBA_TARGET_AUTH_URL }}
+          alias: target
+          dev-hub: 'false'
+      - name: Verify promotion and run install_prod in the approved org
+        working-directory: release
+        env:
+          NUMBER: ${{ steps.release.outputs.number }}
+          VERSION: ${{ inputs.version-id }}
+          HUB: ${{ vars.NIMBA_HUB_ID }}
+          PACKAGE: ${{ vars.NIMBA_PACKAGE_ID }}
+          TARGET: ${{ vars.NIMBA_TARGET_ORG_ID }}
+          KIND: ${{ inputs.environment }}
+        run: node ../installer/tasks/install_release.mjs install

@@ -25,3 +25,9 @@ Use **Nimba · Beta revalidation** to repeat the package test. Enter the beta ru
 To promote that version, run **Nimba · Stable validation and promotion** on `main` with those IDs. The workflow checks the original commit, repeats the installation and tests in **Beta Validation**, and requests promotion in **Promotion Validation**. Configure required reviewers on that environment to pause for approval. A newer commit on `main` requires a new beta.
 
 After approval, Nimba promotes the package and publishes the GitHub release under `release/<version>`. GitHub deployment records track validation, beta builds and promotion. Installing a package in a customer org is a separate manual step.
+
+## Install a promoted release
+
+Set the repository variable `NIMBA_APPROVER_ID` to the GitHub numeric user ID allowed to dispatch installations. Configure each target environment (`sandbox` or `production`) with required reviewers and restrict it to `main`. Set its variables `NIMBA_TARGET_ORG_ID`, `NIMBA_HUB_ID` and `NIMBA_PACKAGE_ID` to the corresponding 18-character IDs. Set its secrets `NIMBA_TARGET_AUTH_URL` and `DEV_HUB_AUTH_URL` to the Salesforce auth URLs.
+
+Run **Nimba · Install the latest promoted package** on `main`. Choose the environment and enter the `04t` ID from the [latest stable release](https://github.com/Nimba-Solutions/Docs-Unlocked/releases/latest). The installer verifies the promotion run, package, version and target org before installation.

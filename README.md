@@ -1,5 +1,16 @@
 # Docs-Unlocked
 
+## Build a ZIP with Nimba
+
+Run these commands from the repository root with [Nimba v0.0.1](https://github.com/Nimba-Solutions/nimba/releases/tag/v0.0.1) and Node.js 24. No Salesforce login is required.
+
+```sh
+npm ci
+nimba task run zip -o path=public -o output=.nimba/docsContent.zip -o "exclude=*.tmp,**/.DS_Store" -o include_meta=true
+```
+
+The [TypeScript task](tasks/zip.ts) writes `docsContent.zip` and `docsContent.resource-meta.xml` under `.nimba/`. Omit `output` to create a ZIP beside the source file or directory. Omit `include_meta` for a ZIP alone.
+
 ## Introduction
 
 Welcome to **Docs Unlocked**! A powerful, lightweight documentation system built specifically for Salesforce.
