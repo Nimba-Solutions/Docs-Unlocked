@@ -1,8 +1,8 @@
 # Docs-Unlocked releases
 
-CI uses Nimba Actions v0.19.1 and Nimba CLI 0.1.0-beta.23. When upgrading the CLI, update the repository variables `NIMBA_VERSION` and `NIMBA_SHA256` together using the version and SHA-256 from the same release.
+CI uses Nimba Actions v0.19.1 and Nimba CLI 0.0.1. When upgrading the CLI, update the repository variables `NIMBA_VERSION` and `NIMBA_SHA256` together using the version and SHA-256 from the same release.
 
-For local development with access to the private CLI, run `nimba init` from the repository root. Choose plan access to inspect flows without running them through MCP. Run `nimba doctor --mcp` to check the connection and `nimba flow info ci_validate_source` to inspect the validation steps.
+For local development, run `nimba init` from the repository root. Choose plan access to inspect flows without running them through MCP. Run `nimba doctor --mcp` to check the connection and `nimba flow info ci_validate_source` to inspect the validation steps.
 
 ## Pull requests
 
