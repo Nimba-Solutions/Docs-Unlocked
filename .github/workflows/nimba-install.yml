@@ -19,7 +19,7 @@ permissions:
 jobs:
   install:
     name: Beta revalidation
-    uses: Nimba-Solutions/nimba-actions/.github/workflows/install.yml@v0.19.1
+    uses: Nimba-Solutions/nimba-actions/.github/workflows/install.yml@v0.20.1
     secrets:
       NIMBA_RUNTIME_TOKEN: ${{ secrets.NIMBA_RUNTIME_TOKEN }}
       DEV_HUB_AUTH_URL: ${{ secrets.DEV_HUB_AUTH_URL }}
