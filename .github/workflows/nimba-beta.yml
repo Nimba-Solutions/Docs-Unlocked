@@ -11,11 +11,10 @@ permissions:
 jobs:
   beta:
     name: Beta validation
-    uses: Nimba-Solutions/nimba-actions/.github/workflows/beta.yml@v0.18.0
+    uses: Nimba-Solutions/nimba-actions/.github/workflows/beta.yml@v0.19.1
     secrets:
-      BETA_AUTH_URL: ${{ secrets.DEV_HUB_AUTH_URL }}
+      DEV_HUB_AUTH_URL: ${{ secrets.DEV_HUB_AUTH_URL }}
       NIMBA_RUNTIME_TOKEN: ${{ secrets.NIMBA_RUNTIME_TOKEN }}
-      VALIDATION_AUTH_URL: ${{ secrets.DEV_HUB_AUTH_URL }}
 
   publish:
     name: Publish tested beta on GitHub
@@ -25,7 +24,7 @@ jobs:
       contents: write
     steps:
       - name: Publish release notes and installation links
-        uses: Nimba-Solutions/nimba-actions/publish@v0.18.0
+        uses: Nimba-Solutions/nimba-actions/publish@v0.19.1
         with:
           channel: beta
           version-id: ${{ needs.beta.outputs.version-id }}

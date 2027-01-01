@@ -1,5 +1,9 @@
 # Docs-Unlocked releases
 
+CI uses Nimba Actions v0.19.1 and Nimba CLI 0.1.0-beta.23. When upgrading the CLI, update the repository variables `NIMBA_VERSION` and `NIMBA_SHA256` together using the version and SHA-256 from the same release.
+
+For local development with access to the private CLI, run `nimba init` from the repository root. Choose plan access to inspect flows without running them through MCP. Run `nimba doctor --mcp` to check the connection and `nimba flow info ci_validate_source` to inspect the validation steps.
+
 ## Pull requests
 
 In **Feature Validation**, opening or updating a pull request against `main` starts source validation in a scratch org. The branch must belong to this repository. For human-triggered runs, the author and the person triggering the run need write access. For ready PRs outside the `ci/` branch prefix, Nimba also builds the feature package and tests its installation in a second scratch org. Both jobs run Apex tests and delete their scratch orgs.
