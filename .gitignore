@@ -1,14 +1,5 @@
-# CCI
-.cci
-/src.orig
-
-
-# Python
-*.pyc
-__pycache__
-
-# Robot Framework results
-robot/Docs-Unlocked/results/
+# Nimba
+/.nimba/
 
 # Salesforce cache
 .sf/

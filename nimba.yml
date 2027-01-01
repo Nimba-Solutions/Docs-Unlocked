@@ -10,6 +10,9 @@ project:
     prefix_release: release/
   source_format: sfdx
 tasks:
+  zip:
+    class_path: tasks/zip
+    description: Compress a file or directory and optionally write Salesforce static resource metadata.
   run_tests:
     options:
       required_org_code_coverage_percent: 75

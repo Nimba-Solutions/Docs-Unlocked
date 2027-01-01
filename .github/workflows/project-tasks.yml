@@ -1,0 +1,35 @@
+name: Nimba · Project tasks
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install the verified Nimba release
+        env:
+          VERSION: ${{ vars.NIMBA_VERSION }}
+          SHA256: ${{ vars.NIMBA_SHA256 }}
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL "https://github.com/Nimba-Solutions/nimba/releases/download/v$VERSION/nimba-$VERSION.tgz" -o nimba.tgz
+          echo "$SHA256  nimba.tgz" | sha256sum -c -
+          npm install --prefix "$RUNNER_TEMP/runtime" --ignore-scripts --no-audit --no-fund ./nimba.tgz
+          echo "NIMBA_CLI=$RUNNER_TEMP/runtime/node_modules/nimba/dist/cli/index.js" >> "$GITHUB_ENV"
+      - name: Test project tasks without Salesforce credentials
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          node --test tests/*.test.mjs
