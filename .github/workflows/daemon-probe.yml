@@ -1,0 +1,224 @@
+name: Nimba · Feature validation
+on:
+  workflow_call:
+    secrets:
+      NIMBA_AI_KEY:
+        required: false
+      DEV_HUB_AUTH_URL:
+        required: false
+      NIMBA_RUNTIME_TOKEN:
+        required: false
+      VALIDATION_AUTH_URL:
+        required: false
+    inputs:
+      fix-provider:
+        description: Override the project model provider for this workflow.
+        type: string
+        default: ''
+      fix-model:
+        description: Override the project model for this workflow.
+        type: string
+        default: ''
+      fix-commit-instructions:
+        description: Override the project instructions for drafting automatic fix commit subjects.
+        type: string
+        default: ''
+      capture-failure:
+        description: Save failure.json for seven days if source validation fails.
+        type: boolean
+        default: false
+      writer-prs:
+        description: Run automatically for same-repository pull requests by users with write access.
+        type: boolean
+        default: false
+      test-package:
+        description: Build and test an unlocked feature package in addition to source validation.
+        type: boolean
+        default: false
+    outputs:
+      version-id:
+        value: ${{ jobs.build.outputs.version-id }}
+
+permissions:
+  contents: read
+  pull-requests: read
+  actions: read
+
+jobs:
+  source:
+    permissions:
+      actions: read
+      contents: write
+      pull-requests: write
+      statuses: write
+    outputs:
+      apex-passed: ${{ steps.execute.outputs.apex-passed }}
+      fixed-sha: ${{ steps.execute.outputs.fixed-sha }}
+      publication-failed: ${{ steps.execute.outputs.publication-failed }}
+      prepare: ${{ steps.prepare.outcome }}
+      scratch: ${{ steps.scratch.outcome }}
+      execute: ${{ steps.execute.outcome }}
+      cleanup: ${{ steps.cleanup.outcome }}
+    name: Validate Salesforce source
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    environment:
+      name: Feature Validation
+    steps:
+      - name: Prepare Nimba and sign in to the Dev Hub
+        id: prepare
+        uses: Nimba-Solutions/nimba-actions/prepare@v0.19.0
+        env:
+          NIMBA_REPAIR_BOT: ${{ vars.NIMBA_REPAIR_BOT }}
+        with:
+          operation: source
+          writer-prs: ${{ inputs.writer-prs }}
+          version: 0.1.0-beta.22
+          sha256: f85195cfe20d76f0d0ba46df617133080cccb5fdec0b67c9745a7e8876e28680
+          runtime-token: ${{ secrets.NIMBA_RUNTIME_TOKEN }}
+          auth-url: ${{ secrets.DEV_HUB_AUTH_URL || secrets.VALIDATION_AUTH_URL }}
+          reviewed-prs: ${{ vars.NIMBA_REVIEWED_PRS }}
+      - name: Create a scratch org
+        id: scratch
+        run: node "$NIMBA_CLI" org create feature
+      - name: Deploy source and run Apex tests
+        id: execute
+        uses: Nimba-Solutions/nimba-actions/run@v0.19.0
+        env:
+          NIMBA_AI_PROVIDER: ${{ inputs.fix-provider || vars.NIMBA_AI_PROVIDER }}
+          NIMBA_AI_MODEL: ${{ inputs.fix-model || vars.NIMBA_AI_MODEL }}
+          NIMBA_AI_ENDPOINT: ${{ vars.NIMBA_AI_ENDPOINT }}
+          NIMBA_AI_KEY: ${{ inputs.writer-prs && github.event_name == 'pull_request' && github.event.sender.type == 'User' && !inputs.capture-failure && secrets.NIMBA_AI_KEY || '' }}
+        with:
+          flow: ci_validate_source
+          inline-pr: ${{ inputs.writer-prs && github.event_name == 'pull_request' && github.event.sender.type == 'User' && !inputs.capture-failure }}
+          fix-commit-instructions: ${{ inputs.fix-commit-instructions }}
+          fix-token: ${{ inputs.writer-prs && github.event_name == 'pull_request' && github.event.sender.type == 'User' && !inputs.capture-failure && github.token || '' }}
+          capture-failure: ${{ inputs.capture-failure }}
+          org: feature
+      - name: Delete the scratch org
+        id: cleanup
+        if: always() && steps.scratch.outcome != 'skipped'
+        run: node "$NIMBA_CLI" org delete feature
+      - name: Save source validation failure
+        if: failure() && inputs.capture-failure
+        uses: Nimba-Solutions/nimba-actions/failure@v0.19.0
+        with:
+          prepare: ${{ steps.prepare.outcome }}
+          scratch: ${{ steps.scratch.outcome }}
+          execute: ${{ steps.execute.outcome }}
+          cleanup: ${{ steps.cleanup.outcome }}
+
+      - name: Report the automatic fix on the pull request
+        if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && steps.execute.outputs.fixed-sha != ''
+        uses: Nimba-Solutions/nimba-actions/validation@v0.19.0
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FIXED_SHA: ${{ steps.execute.outputs.fixed-sha }}
+          CLEANUP: ${{ steps.cleanup.outcome }}
+
+  build:
+    name: Build feature package
+    if: inputs.test-package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    environment:
+      name: Feature Validation
+    outputs:
+      version-id: ${{ steps.build.outputs.version-id }}
+      version-number: ${{ steps.build.outputs.version-number }}
+      package-id: ${{ steps.build.outputs.package-id }}
+      dependencies: ${{ steps.build.outputs.dependencies }}
+    steps:
+      - name: Prepare Nimba and sign in to the Dev Hub
+        uses: Nimba-Solutions/nimba-actions/prepare@v0.19.0
+        env:
+          NIMBA_REPAIR_BOT: ${{ vars.NIMBA_REPAIR_BOT }}
+        with:
+          operation: feature-build
+          writer-prs: ${{ inputs.writer-prs }}
+          version: 0.1.0-beta.22
+          sha256: f85195cfe20d76f0d0ba46df617133080cccb5fdec0b67c9745a7e8876e28680
+          runtime-token: ${{ secrets.NIMBA_RUNTIME_TOKEN }}
+          auth-url: ${{ secrets.DEV_HUB_AUTH_URL || secrets.VALIDATION_AUTH_URL }}
+          reviewed-prs: ${{ vars.NIMBA_REVIEWED_PRS }}
+          hub-id: ${{ vars.NIMBA_HUB_ID }}
+      - name: Create the unlocked package version
+        id: build
+        uses: Nimba-Solutions/nimba-actions/run@v0.19.0
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        with:
+          flow: ci_build_unlocked_feature
+          org: devhub
+          package-hub-id: ${{ vars.NIMBA_HUB_ID }}
+          outputs: >-
+            {"version-id":"1.subscriber_package_version_id","package-id":"1.package_id","version-number":"1.version_number","dependencies":"1.dependencies"}
+
+  install:
+    name: Install and test feature package
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    environment:
+      name: Feature Validation
+    steps:
+      - name: Prepare Nimba and sign in to the Dev Hub
+        uses: Nimba-Solutions/nimba-actions/prepare@v0.19.0
+        env:
+          NIMBA_REPAIR_BOT: ${{ vars.NIMBA_REPAIR_BOT }}
+        with:
+          operation: test
+          writer-prs: ${{ inputs.writer-prs }}
+          version: 0.1.0-beta.22
+          sha256: f85195cfe20d76f0d0ba46df617133080cccb5fdec0b67c9745a7e8876e28680
+          runtime-token: ${{ secrets.NIMBA_RUNTIME_TOKEN }}
+          auth-url: ${{ secrets.DEV_HUB_AUTH_URL || secrets.VALIDATION_AUTH_URL }}
+          reviewed-prs: ${{ vars.NIMBA_REVIEWED_PRS }}
+          version-id: ${{ needs.build.outputs.version-id }}
+          dependencies: ${{ needs.build.outputs.dependencies }}
+      - name: Create a scratch org
+        id: scratch
+        run: node "$NIMBA_CLI" org create release
+      - name: Install ${{ needs.build.outputs.version-number }} and run Apex tests
+        uses: Nimba-Solutions/nimba-actions/run@v0.19.0
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        with:
+          flow: ci_test_package
+          org: release
+          options: >-
+            {"install_managed.version":${{ toJSON(needs.build.outputs.version-id) }},"update_dependencies.dependencies":${{ needs.build.outputs.dependencies }}}
+      - name: Delete the scratch org
+        if: always() && steps.scratch.outcome != 'skipped'
+        run: node "$NIMBA_CLI" org delete release
+
+  report:
+    name: Report validation result
+    needs: [source, build, install]
+    if: >-
+      always() && github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      needs.source.outputs.fixed-sha == ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+      statuses: write
+    steps:
+      - name: Update the PR comment and commit status
+        uses: Nimba-Solutions/nimba-actions/validation@v0.19.0
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APEX_PASSED: ${{ needs.source.outputs.apex-passed }}
+          RESULT: ${{ needs.source.result }}
+          PUBLICATION_FAILED: ${{ needs.source.outputs.publication-failed }}
+          PREPARE: ${{ needs.source.outputs.prepare }}
+          SCRATCH: ${{ needs.source.outputs.scratch }}
+          EXECUTE: ${{ needs.source.outputs.execute }}
+          CLEANUP: ${{ needs.source.outputs.cleanup }}
+          TEST_PACKAGE: ${{ inputs.test-package }}
+          BUILD: ${{ needs.build.result }}
+          INSTALL: ${{ needs.install.result }}
+          WRITER_PRS: ${{ inputs.writer-prs }}
